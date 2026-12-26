@@ -1,0 +1,40 @@
+name: Build fast-decomp
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x64
+            binary: target/release/fast-decomp
+          - os: windows-latest
+            target: windows-x64
+            binary: target/release/fast-decomp.exe
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Upload compiled binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-decomp-${{ matrix.target }}
+          path: ${{ matrix.binary }}
+          if-no-files-found: error
