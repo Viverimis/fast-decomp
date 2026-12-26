@@ -1,0 +1,31 @@
+name: Build fast-decomp (Windows)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (Windows x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust toolchain (GNU/MinGW)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          targets: x86_64-pc-windows-gnu
+
+      - name: Build release binary
+        run: cargo build --release --target x86_64-pc-windows-gnu
+
+      - name: Upload compiled binary
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: fast-decomp-windows-x64
+          path: target/x86_64-pc-windows-gnu/release/fast-decomp.exe
+          if-no-files-found: error
